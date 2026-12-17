@@ -24,7 +24,7 @@ module.exports = async (req, res) => {
   const where = wh.length ? 'WHERE ' + wh.join(' AND ') : '';
   const limit = Math.min(+(s.limit || 500), 2000);
   const rows = await q(
-    `SELECT municipio, entidade_id, entidade, empenho, exercicio, data, fornecedor, cnpj,
+    `SELECT municipio, entidade_id AS "entidadeId", entidade, empenho, exercicio, data, fornecedor, cnpj,
             historico, especie, modalidade, processo AS "noProcesso", elemento,
             valor, anulado, liquidado, retido, pago, a_pagar AS "aPagar", itens, doc_url AS "docUrl",
             entregue_manual AS "entregueManual", anulado_manual AS "anuladoManual",
