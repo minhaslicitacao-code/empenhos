@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Monitor CNPJ — Transparência RO</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+  body { margin: 0; background: #f0f2f5; color: #222; }
+  header { background: #1a3c5e; color: #fff; padding: 14px 22px; display: flex; align-items: center; gap: 18px; }
+  header h1 { font-size: 18px; margin: 0; font-weight: 600; }
+  nav button { background: none; border: none; color: #bcd; padding: 8px 14px; cursor: pointer; font-size: 14px; border-bottom: 2px solid transparent; }
+  nav button.ativo { color: #fff; border-bottom-color: #ffb700; }
+  main { max-width: 1560px; margin: 20px auto; padding: 0 16px; }
+  .card { background: #fff; border-radius: 8px; padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .card h2 { margin-top: 0; font-size: 15px; color: #1a3c5e; }
+  input, select { padding: 8px 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; }
+  button.acao { background: #1a3c5e; color: #fff; border: none; padding: 9px 16px; border-radius: 5px; cursor: pointer; font-size: 14px; }
+  button.acao:hover { background: #27547d; }
+  button.sec { background: #e8ecf1; color: #1a3c5e; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: auto; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e4e8ec; vertical-align: top; }
+  th { background: #f4f7fa; color: #1a3c5e; position: sticky; top: 0; }
+  tr:hover td { background: #f7fafc; }
+  .grid { display: grid; gap: 10px; }
+  .g6 { grid-template-columns: repeat(6, 1fr); }
+  .g4 { grid-template-columns: repeat(4, 1fr); }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  label { font-size: 12px; color: #555; display: block; margin-bottom: 3px; }
+  .tag { background: #e8f0e8; color: #256; border-radius: 12px; padding: 3px 10px; font-size: 12px; margin: 2px; display: inline-block; }
+  .tag button { border: none; background: none; color: #a33; cursor: pointer; font-weight: bold; margin-left: 6px; }
+  #log { background: #101820; color: #8fd; font-family: Consolas, monospace; font-size: 12px; padding: 12px; border-radius: 6px; max-height: 220px; overflow-y: auto; white-space: pre-wrap; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .mun { min-width: 150px; }
+  .forn { min-width: 190px; }
+  .det, .dtp, .prc { white-space: nowrap; }
+  .tot { font-size: 13px; color: #1a3c5e; font-weight: 600; margin: 8px 0; }
+  .vd { color: #2e7d32; font-weight: 600; }
+  .vd.vencido { color: #c62828; }
+  .chip { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+  .chip.ok { background: #dcf0de; color: #1f6b2e; }
+  .chip.ven { background: #fbe1e1; color: #b71c1c; }
+  .chip.anu { background: #eceff1; color: #546e7a; }
+  .chip.nov { background: #fff3cd; color: #8a6d00; text-transform: uppercase; letter-spacing: .4px; }
+  th.sortable { cursor: pointer; user-select: none; }
+  th.sortable:hover { background: #e6edf4; }
+  .man { color: #6c9; font-size: 10px; }
+  button.mini { display: block; width: 82px; padding: 3px 0; font-size: 11px; margin-top: 3px; text-align: center; }
+  button.mini.ent { background: #2e7d32; color: #fff; }
+  button.mini.anu { background: #78909c; color: #fff; }
+  button.mini.pro { background: #b96a00; color: #fff; }
+  .ovr { display: none; position: fixed; inset: 0; background: #0007; z-index: 50; align-items: center; justify-content: center; }
+  .pror-card { background: #fff; border-radius: 8px; width: 720px; max-width: 94vw; max-height: 92vh; display: flex; flex-direction: column; box-shadow: 0 8px 30px #0005; }
+  .pror-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; border-bottom: 1px solid #e4e8ec; font-weight: 700; color: #1a3c5e; }
+  .pror-head button { border: none; background: none; font-size: 20px; cursor: pointer; color: #888; }
+  .pror-form { display: flex; gap: 14px; padding: 10px 18px; background: #f7fafc; border-bottom: 1px solid #e4e8ec; font-size: 12px; }
+  .pror-form label { display: flex; flex-direction: column; gap: 3px; color: #555; font-weight: 600; }
+  .pror-form input { padding: 5px 8px; border: 1px solid #cfd8e0; border-radius: 4px; font-size: 12.5px; }
+  .pror-form input.mot { width: 300px; }
+  .pror-doc { margin: 14px 18px; padding: 28px 34px; border: 1px solid #d6dde4; border-radius: 4px; font-family: Georgia, 'Times New Roman', serif; font-size: 13.5px; line-height: 1.65; overflow-y: auto; min-height: 320px; }
+  .pror-doc h1 { font-size: 16px; text-align: center; margin: 0 0 18px; }
+  .pror-doc table.info { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 12.5px; }
+  .pror-doc table.info td { border: 1px solid #bbb; padding: 4px 8px; }
+  .pror-doc table.info td:first-child { width: 180px; background: #f2f5f8; font-weight: bold; }
+  .pror-doc .ass { text-align: center; margin-top: 46px; }
+  .pror-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 10px 18px; border-top: 1px solid #e4e8ec; }
+  .subtabs { display: flex; gap: 0; border-bottom: 2px solid #dfe6ee; margin-bottom: 4px; }
+  .subt { background: none; border: none; padding: 8px 18px; cursor: pointer; font-size: 13.5px; color: #5b7290; border-bottom: 2px solid transparent; margin-bottom: -2px; font-weight: 600; }
+  .subt.ativo { color: #0d2b45; border-bottom-color: #ffb700; background: #fff7e6; }
+  .det { cursor: pointer; color: #1a6dbb; }
+  .hist { min-width: 240px; font-size: 12px; color: #555; }
+  .itens-box { font-size: 12px; background: #f7fafc; padding: 8px; border-left: 3px solid #1a6dbb; }
+  .anul { color: #a33; font-weight: 600; }
+  .pend { color: #b96a00; font-weight: 600; }
+  .vazio { padding: 30px; text-align: center; color: #888; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Monitor CNPJ — Portais da Transparência RO</h1>
+  <nav>
+    <button id="t-cad" class="ativo" onclick="aba('cad')">Cadastro de CNPJ</button>
+    <button id="t-cons" onclick="aba('consulta')">Consulta de Empenhos</button>
+    <button id="t-sync" onclick="aba('sync')">Sincronização</button>
+  </nav>
+</header>
+<main>
+
+<!-- ============ CADASTRO ============ -->
+<section id="cad">
+  <div class="card">
+    <h2>Cadastrar CNPJ monitorado</h2>
+    <div class="grid g4">
+      <div style="grid-column: span 2"><label>CNPJ</label><input id="inCnpj" placeholder="00.000.000/0000-00" style="width:100%"></div>
+      <div style="grid-column: span 2"><label>Nome (opcional)</label><input id="inNome" placeholder="Razão social" style="width:100%"></div>
+    </div>
+    <div style="margin-top:12px">
+      <button class="acao" onclick="addCnpj()">Cadastrar</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>CNPJs cadastrados</h2>
+    <div id="listaCnpj"></div>
+  </div>
+</section>
+
+<!-- ============ CONSULTA ============ -->
+<section id="consulta" style="display:none">
+  <div class="card">
+    <h2>Filtros</h2>
+    <div class="grid g6">
+      <div><label>Data inicial</label><input type="text" id="fDe" placeholder="dd/mm/aaaa" maxlength="10" inputmode="numeric"></div>
+      <div><label>Data final</label><input type="text" id="fAte" placeholder="dd/mm/aaaa" maxlength="10" inputmode="numeric"></div>
+      <div><label>Nº empenho</label><input id="fEmp" placeholder="423"></div>
+      <div><label>Nº processo</label><input id="fProc" placeholder="191"></div>
+      <div><label>Empresa (nome)</label><input id="fEmpresa" placeholder="AMERICA"></div>
+      <div><label>CNPJ</label><select id="fCnpj"><option value="">Todos</option></select></div>
+      <div><label>Município</label><input id="fMun" placeholder="Cacoal"></div>
+      <div><label>Item contém</label><input id="fItem" placeholder="FENDA / FERRAMENTA"></div>
+    </div>
+    <div style="margin-top:12px; display:flex; gap:10px; align-items:center">
+      <button class="acao" onclick="buscar()">Pesquisar</button>
+      <button class="acao sec" onclick="limpar()">Limpar</button>
+      <button class="acao sec" onclick="buscarNosPortais()" title="Sincroniza nos portais todos os empenhos do período das datas">↻ Buscar período nos portais</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="subtabs">
+      <button id="st-pendente" class="subt ativo" onclick="setSit('pendente')">Pendentes</button>
+      <button id="st-entregue" class="subt" onclick="setSit('entregue')">Entregues</button>
+      <button id="st-anulado" class="subt" onclick="setSit('anulado')">Anulados</button>
+    </div>
+    <div id="totais" class="tot"></div>
+    <div style="overflow-x:auto"><table id="tab">
+      <thead><tr id="thr"></tr></thead>
+      <tbody id="tb"></tbody>
+    </table></div>
+    <div id="vazio" class="vazio" style="display:none">Sem resultados — sincronize os CNPJs na aba Sincronização.</div>
+  </div>
+
+  <div id="prorModal" class="ovr">
+    <div class="pror-card">
+      <div class="pror-head"><span id="prorTit">Pedido de Prorrogação</span><button onclick="fecharPror()">×</button></div>
+      <div class="pror-form">
+        <label>Nova data limite de entrega <input id="prorData" placeholder="dd/mm/aaaa" maxlength="10"></label>
+        <label>Justificativa <input id="prorMotivo" class="mot" placeholder="ex.: atraso no transporte / fornecimento"></label>
+      </div>
+      <div id="prorDoc" class="pror-doc" contenteditable="true" oninput="_prorCustom=true"></div>
+      <div class="pror-foot">
+        <button class="acao sec" onclick="fecharPror()">Fechar</button>
+        <button class="acao" onclick="imprimirPror()">Imprimir / PDF</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SYNC ============ -->
+<section id="sync" style="display:none">
+  <div class="card">
+    <h2>Coleta automática</h2>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end">
+      <div><label>De (ano)</label><input type="number" id="sDe" min="2010" max="2030" style="width:90px"></div>
+      <div><label>Até (ano)</label><input type="number" id="sAte" min="2010" max="2030" style="width:90px"></div>
+      <label style="font-size:12px;display:flex;align-items:center;gap:5px;padding-bottom:9px"><input type="checkbox" id="sCompleto"> trazer tudo dos anos anteriores (padrão: só o que não foi pago/entregue)</label>
+      <button class="acao" onclick="descobrir()">1. Descobrir portais de RO</button>
+      <button class="acao" onclick="sync()">2. Sincronizar CNPJs cadastrados</button>
+    </div>
+    <p style="font-size:12px;color:#666;margin-top:8px">A descoberta varre os 52 municípios e detecta o sistema de cada portal. A sincronização baixa empenhos + itens dos CNPJs cadastrados no período escolhido: ano corrente traz tudo; anos anteriores trazem só pendências (não pagos / não liquidados) — marque a opção acima para histórico completo.</p>
+    <div id="portais"></div>
+  </div>
+  <div class="card">
+    <h2>Log</h2>
+    <div id="log"></div>
+  </div>
+</section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const moeda = v => (v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const fmtD = d => d ? String(d).slice(0,10).split('-').reverse().join('/') : '';
+// vencimento estimado: data do empenho + 15 a 30 dias
+function venc(d){
+  if (!d) return '';
+  let dt = null;
+  const s = String(d).slice(0,10);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) dt = new Date(s+'T12:00:00');
+  else { const m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/); if (m) dt = new Date(+m[3], +m[2]-1, +m[1], 12); }
+  if (!dt || isNaN(dt)) return '';
+  const f = x => x.toLocaleDateString('pt-BR');
+  const a = new Date(dt); a.setDate(a.getDate()+15);
+  const b = new Date(dt); b.setDate(b.getDate()+30);
+  return f(a)+' → '+f(b);
+}
+// dias até o fim da faixa (emissão+30). negativo = vencido
+function diasVenc(d){
+  if (!d) return 99999;
+  const s = String(d).slice(0,10);
+  let dt = /^\d{4}-\d{2}-\d{2}$/.test(s) ? new Date(s+'T12:00:00') : null;
+  if (!dt || isNaN(dt)) return 99999;
+  dt.setDate(dt.getDate()+30);
+  return Math.ceil((dt - Date.now()) / 86400000);
+}
+function diasTxt(d){
+  const n = diasVenc(d);
+  if (n === 99999) return '-';
+  return n < 0 ? `vencido há ${-n}d` : `${n}d`;
+}
+// anulado = marcado manualmente OU o portal anulou o empenho inteiro
+const isAnul = e => !!e.anuladoManual || ((e.valor||0) > 0 && (e.anulado||0) >= (e.valor||0) - 0.005);
+// entregue = pagou alguma coisa OU liquidou tudo que foi empenhado (líquido de anulações) OU marcado manualmente
+const isEnt = e => !isAnul(e) && ((e.pago||0) > 0 || (e.liquidado||0) >= (e.valor||0) - (e.anulado||0) - 0.005 || !!e.entregueManual);
+
+async function flag(i, campo){
+  const e = _r[i];
+  e[campo] = !e[campo];
+  if (e[campo]) e[campo === 'entregueManual' ? 'anuladoManual' : 'entregueManual'] = false;
+  await api('/api/entregar','POST',{municipio:e.municipio, entidadeId:e.entidadeId, exercicio:e.exercicio, empenho:e.empenho, cnpj:e.cnpj, on:!!e.entregueManual, anulado:!!e.anuladoManual});
+  renderSit();
+}
+const entregar = i => flag(i, 'entregueManual');
+const anular = i => flag(i, 'anuladoManual');
+
+function aba(x){ ['cad','consulta','sync'].forEach(k=>{ $('t-'+(k==='consulta'?'cons':k==='cad'?'cad':'sync')).className = k===x?'ativo':''; $(k).style.display = k===x?'':'none'; }); localStorage.setItem('aba', x); }
+
+async function api(u, m, b){ const r = await fetch(u, {method:m||'GET', headers:{'Content-Type':'application/json'}, body:b?JSON.stringify(b):undefined}); return r.json(); }
+
+// ---------- Cadastro ----------
+async function loadCnpj(){
+  const l = await api('/api/cnpj');
+  $('listaCnpj').innerHTML = l.length
+    ? l.map(c=>`<span class="tag">${c.cnpjFmt} ${c.nome?('— '+c.nome):''}<button onclick="delCnpj('${c.cnpj}')">×</button></span>`).join('')
+    : '<i style="color:#888">Nenhum CNPJ cadastrado.</i>';
+  const opts = '<option value="">Todos</option>' + l.map(c=>`<option value="${c.cnpj}">${c.cnpjFmt} ${c.nome?('— '+c.nome):''}</option>`).join('');
+  $('fCnpj').innerHTML = opts;
+}
+async function addCnpj(){ const cnpj=$('inCnpj').value, nome=$('inNome').value; await api('/api/cnpj','POST',{cnpj,nome}); $('inCnpj').value=''; $('inNome').value=''; loadCnpj(); }
+async function delCnpj(c){ await api('/api/cnpj?cnpj='+c,'DELETE'); loadCnpj(); }
+
+// ---------- Consulta ----------
+const FILTROS = [['de','fDe'],['ate','fAte'],['empenho','fEmp'],['processo','fProc'],['empresa','fEmpresa'],['cnpj','fCnpj'],['municipio','fMun'],['item','fItem']];
+// aaaa-mm-dd -> dd/mm/aaaa (para exibir no campo)
+const isoBR = s => { const m = String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}/${m[2]}/${m[1]}` : s; };
+// dd/mm/aaaa -> aaaa-mm-dd (aceita tambem ISO e ddmmaaaa)
+const dtBR = s => {
+  const m = String(s||'').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+  const d = String(s||'').replace(/\D/g,'');
+  if (d.length === 8) return `${d.slice(4)}-${d.slice(2,4)}-${d.slice(0,2)}`;
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '';
+};
+// mascara dd/mm/aaaa nos campos de data
+['fDe','fAte','prorData'].forEach(id => { const el = $(id); el && (el.oninput = () => {
+  let v = /^\d{4}-\d{2}-\d{2}/.test(el.value)
+    ? el.value.slice(8,10)+el.value.slice(5,7)+el.value.slice(0,4)
+    : el.value.replace(/\D/g,'').slice(0,8);
+  el.value = v.replace(/(\d{2})(\d)/,'$1/$2').replace(/(\d{2}\/\d{2})(\d)/,'$1/$2');
+});});
+['prorData','prorMotivo'].forEach(id => { const el = $(id); el && el.addEventListener('input', () => montaPror()); });
+function salvaFiltros(){
+  const s = {};
+  FILTROS.forEach(([k,id])=>{ const v=$(id).value; if(v) s[k]=v; });
+  localStorage.setItem('filtros', JSON.stringify(s));
+}
+function carregaFiltros(){
+  try {
+    const s = JSON.parse(localStorage.getItem('filtros') || '{}');
+    FILTROS.forEach(([k,id])=>{ if (s[k]!==undefined) $(id).value = (k==='de'||k==='ate') ? isoBR(s[k]) : s[k]; });
+    return Object.keys(s).length;
+  } catch(_) { return 0; }
+}
+async function buscar(){
+  salvaFiltros();
+  const p = new URLSearchParams();
+  FILTROS.forEach(([k,id])=>{ const v=$(id).value; if(v) p.set(k, (k==='de'||k==='ate') ? (dtBR(v)||v) : v); });
+  const r = await api('/api/empenhos?'+p);
+  window._rAll = r.empenhos;
+  renderSit();
+}
+function setSit(x){
+  window._sit = x; localStorage.setItem('sit', x);
+  ['pendente','entregue','anulado'].forEach(k=>$('st-'+k).className = 'subt'+(k===x?' ativo':''));
+  renderSit();
+}
+// entrou na base nos últimos 5 dias
+const isNovo = e => e.criadoEm && (Date.now() - new Date(e.criadoEm + 'T12:00:00').getTime()) < 5 * 86400000;
+
+window._sort = window._sort || { k: 'dias', dir: 1 };
+function ordena(k){
+  window._sort = window._sort.k === k ? { k, dir: -window._sort.dir } : { k, dir: 1 };
+  renderSit();
+}
+const _sv = (e, k) => k === 'dias' ? diasVenc(e.data)
+                  : k === 'novo' ? (e.criadoEm || '')
+                  : (e[k] ?? '');
+function renderSit(){
+  if (!window._rAll) return;
+  const all = window._rAll;
+  const nEnt = all.filter(isEnt).length, nAnu = all.filter(isAnul).length, nNov = all.filter(isNovo).length;
+  const lista = window._sit === 'entregue' ? all.filter(isEnt)
+              : window._sit === 'anulado' ? all.filter(isAnul)
+              : all.filter(e => !isEnt(e) && !isAnul(e));
+  const { k, dir } = window._sort;
+  lista.sort((a,b) => {
+    const x = _sv(a,k), y = _sv(b,k);
+    const c = (typeof x === 'number' && typeof y === 'number') ? x - y : String(x).localeCompare(String(y), 'pt-BR');
+    return c * dir;
+  });
+  $('totais').textContent = `Pendentes: ${all.length - nEnt - nAnu} / Entregue: ${nEnt} / Anulados: ${nAnu}${nNov ? ' / Novos: ' + nNov : ''} — mostrando ${lista.length}`;
+  $('vazio').style.display = lista.length ? 'none' : '';
+  const cols = window._sit === 'entregue'
+    ? []
+    : [['Empenhado','valor'],['Anulado','anulado'],['Liquidado','liquidado'],['A Pagar','aPagar']];
+  const thH = (label, key, cls='') => `<th class="${cls} sortable" onclick="ordena('${key}')">${label}${k===key?(dir>0?' ▲':' ▼'):''}</th>`;
+  $('thr').innerHTML = thH('Município / Entidade','municipio') + thH('Empenho','empenho') + thH('Data','data') + thH('Dias p/ vencer','dias') +
+    thH('Processo','noProcesso') + thH('Fornecedor','fornecedor') + thH('Histórico','historico') +
+    cols.map(c=>thH(c[0],c[1],'num')).join('') + '<th>Ações</th>';
+  $('tb').innerHTML = lista.map((e,i)=>`
+    <tr>
+      <td class="mun">${e.municipio}<br><small style="color:#777">${e.entidade}</small></td>
+      <td class="det" onclick="det(${i},'',_r)">${e.empenho}/${e.exercicio} ${isNovo(e)?'<span class="chip nov">novo</span>':''}<br><button class="acao sec" style="padding:3px 12px;font-size:11px;margin-top:5px" onclick="event.stopPropagation();imprimir(${i},_r)">Imprimir</button></td>
+      <td class="dtp">${fmtD(e.data)}</td>
+      <td class="dtp">${isAnul(e) ? `<span class="chip anu">Anulado</span>${e.anuladoManual?' <span class="man">manual</span>':''}` : isEnt(e) ? `<span class="chip ok">OK</span>${e.entregueManual?' <span class="man">manual</span>':''}` : (diasVenc(e.data)<0 ? `<span class="chip ven">${diasTxt(e.data)}</span>` : `<span class="chip ok">${diasTxt(e.data)}</span>`)}</td>
+      <td class="prc">${e.noProcesso||''}</td>
+      <td class="forn">${e.fornecedor}<br><small style="color:#777">${e.cnpj}</small></td>
+      <td class="hist">${(e.historico||'').slice(0,140)}${(e.historico||'').length>140?'…':''}</td>
+      ${cols.map(c=>`<td class="num ${(c[1]==='anulado'&&e.anulado)?'anul':(c[1]==='aPagar'&&e.aPagar)?'pend':''}">${moeda(e[c[1]])}</td>`).join('')}
+      <td><button class="acao mini ${e.entregueManual?'ent':'sec'}" onclick="event.stopPropagation();entregar(${i})">${e.entregueManual?'✓ Entregue':'Entregue'}</button>
+          <button class="acao mini ${e.anuladoManual?'anu':'sec'}" onclick="event.stopPropagation();anular(${i})">${e.anuladoManual?'✓ Anulado':'Anulado'}</button>
+          ${!isEnt(e) && !isAnul(e) && diasVenc(e.data)<0 ? `<button class="acao mini pro" onclick="event.stopPropagation();pror(${i})">Prorrogação</button>` : ''}</td>
+    </tr>
+    <tr id="det${i}" style="display:none"><td colspan="20"><div class="itens-box" id="ib${i}"></div></td></tr>`).join('');
+  window._r = lista;
+}
+function det(i, pre, lista){
+  const row = $('det'+pre+i); row.style.display = row.style.display==='none'?'':'none';
+  const e = lista[i];
+  $('ib'+pre+i).innerHTML = `<b>${e.empenho}/${e.exercicio}</b> — ${e.municipio} · ${e.entidade} · Modalidade: ${e.modalidade||'-'} · Espécie: ${e.especie||'-'} · Liquidado: ${moeda(e.liquidado)} · Retido: ${moeda(e.retido)}
+    ${e.docUrl?`· <a href="${e.docUrl}" target="_blank">Documento original no portal</a>`:''}
+    · <a href="javascript:imprimirResumo(${i},_r)">imprimir resumo</a>
+    · <a href="javascript:entregar(${i})">${e.entregueManual?'Desmarcar entrega (manual)':'Marcar como entregue'}</a>
+    · <a href="javascript:anular(${i})">${e.anuladoManual?'Desmarcar anulação (manual)':'Marcar como anulado'}</a>
+    <br><b>Histórico:</b> ${e.historico||'-'}
+    <br><b>Itens (${e.itens.length}):</b><br>` + (e.itens.length
+      ? e.itens.map(it=>`• ${it.q} ${it.un||''} × ${moeda(it.vu)} = ${moeda(it.vt)} — ${it.esp}`).join('<br>')
+      : '<i>sem itens registrados</i>');
+}
+function imprimir(i, lista){
+  const e = lista[i];
+  if (e.docUrl) { window.open(e.docUrl, '_blank'); return; }
+  imprimirResumo(i, lista);
+}
+function imprimirResumo(i, lista){
+  const e = lista[i];
+  const w = window.open('','_blank','width=900,height=700');
+  const itens = e.itens.length
+    ? `<table><thead><tr><th>Item</th><th>Qtd</th><th>Un</th><th>Unitário</th><th>Total</th></tr></thead><tbody>` +
+      e.itens.map(it=>`<tr><td>${it.esp||''}</td><td>${it.q||''}</td><td>${it.un||''}</td><td>${moeda(it.vu)}</td><td>${moeda(it.vt)}</td></tr>`).join('') +
+      `</tbody></table>`
+    : '<p><i>sem itens registrados</i></p>';
+  w.document.write(`<html><head><title>Empenho ${e.empenho}/${e.exercicio} - ${e.municipio}</title><style>
+    body{font-family:Arial,sans-serif;font-size:13px;color:#111;padding:24px}
+    h1{font-size:18px;margin:0 0 2px} h2{font-size:14px;margin:0 0 14px;font-weight:normal;color:#444}
+    table{width:100%;border-collapse:collapse;margin-top:6px} th,td{border:1px solid #999;padding:4px 7px;text-align:left;font-size:12px}
+    th{background:#eee} .grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 18px;margin:10px 0}
+    .lbl{color:#555;font-size:11px} .val{font-weight:bold}
+    .hist{background:#f6f6f6;border:1px solid #ddd;padding:8px;margin:8px 0;font-size:12px}
+    @media print{button{display:none}}
+  </style></head><body>
+  <h1>Empenho ${e.empenho}/${e.exercicio}</h1>
+  <h2>${e.municipio} — ${e.entidade}</h2>
+  <div class="grid">
+    <div><span class="lbl">Data:</span> <span class="val">${fmtD(e.data)}</span></div>
+    <div><span class="lbl">Vencimento (est.):</span> <span class="val">${venc(e.data)}</span></div>
+    <div><span class="lbl">Processo:</span> <span class="val">${e.noProcesso||'-'}</span></div>
+    <div><span class="lbl">Modalidade:</span> <span class="val">${e.modalidade||'-'}</span></div>
+    <div><span class="lbl">Espécie:</span> <span class="val">${e.especie||'-'}</span></div>
+    <div><span class="lbl">Elemento:</span> <span class="val">${e.elemento||'-'}</span></div>
+    <div><span class="lbl">Fornecedor:</span> <span class="val">${e.fornecedor||'-'}</span></div>
+    <div><span class="lbl">CNPJ/CPF:</span> <span class="val">${e.cnpj||'-'}</span></div>
+  </div>
+  <div class="grid">
+    <div><span class="lbl">Empenhado:</span> <span class="val">${moeda(e.valor)}</span></div>
+    <div><span class="lbl">Anulado:</span> <span class="val">${moeda(e.anulado)}</span></div>
+    <div><span class="lbl">Liquidado:</span> <span class="val">${moeda(e.liquidado)}</span></div>
+    <div><span class="lbl">Retido:</span> <span class="val">${moeda(e.retido)}</span></div>
+    <div><span class="lbl">Pago:</span> <span class="val">${moeda(e.pago)}</span></div>
+    <div><span class="lbl">A pagar:</span> <span class="val">${moeda(e.aPagar)}</span></div>
+  </div>
+  <div class="hist"><b>Histórico:</b> ${e.historico||'-'}</div>
+  <b>Itens (${e.itens.length})</b>
+  ${itens}
+  <p style="font-size:11px;color:#888;margin-top:16px">Monitor CNPJ RO — gerado em ${new Date().toLocaleString('pt-BR')}</p>
+  <script>onload=()=>print()<\/script>
+  </body></html>`);
+  w.document.close();
+}
+// ---------- Pedido de prorrogação ----------
+let _prorE = null, _prorCustom = false;
+function pror(i){
+  _prorE = _r[i]; _prorCustom = false;
+  $('prorTit').textContent = `Pedido de Prorrogação — Empenho ${_prorE.empenho}/${_prorE.exercicio} — ${_prorE.municipio}`;
+  $('prorData').value = ''; $('prorMotivo').value = '';
+  montaPror();
+  $('prorModal').style.display = 'flex';
+}
+function fecharPror(){ $('prorModal').style.display = 'none'; }
+function montaPror(){
+  if (_prorCustom) return;
+  const e = _prorE, atraso = -diasVenc(e.data);
+  const novaData = $('prorData').value || '____/____/______';
+  const motivo = $('prorMotivo').value || '________________________________________________________________';
+  const hoje = new Date().toLocaleDateString('pt-BR');
+  $('prorDoc').innerHTML = `
+    <h1>PEDIDO DE PRORROGAÇÃO DE PRAZO DE ENTREGA</h1>
+    <p>À <b>${e.entidade || 'Prefeitura Municipal de ' + e.municipio}</b><br>
+    Município de ${e.municipio}/RO<br>
+    A/C: Setor de Compras e Licitações</p>
+    <p style="text-align:justify"><b>${e.fornecedor || ''}</b>, inscrita no CNPJ sob o nº <b>${e.cnpj || ''}</b>, vem, respeitosamente, à presença de V. Sas., solicitar a <b>prorrogação do prazo de entrega</b> referente ao documento abaixo identificado:</p>
+    <table class="info">
+      <tr><td>Empenho</td><td><b>${e.empenho}/${e.exercicio}</b></td></tr>
+      <tr><td>Data de emissão</td><td>${fmtD(e.data)}</td></tr>
+      <tr><td>Vencimento do prazo original</td><td>${venc(e.data)} (${atraso} dias de atraso)</td></tr>
+      <tr><td>Processo</td><td>${e.noProcesso || '-'}</td></tr>
+      <tr><td>Modalidade</td><td>${e.modalidade || '-'}</td></tr>
+      <tr><td>Valor empenhado</td><td><b>${moeda(e.valor)}</b></td></tr>
+      <tr><td>Objeto</td><td>${(e.historico || '-').replace(/\s+/g, ' ').slice(0, 500)}</td></tr>
+    </table>
+    <p style="text-align:justify">O prazo contratual de entrega encontra-se vencido desde <b>${venc(e.data)}</b>. Em razão de <b>${motivo}</b>, solicitamos a concessão de novo prazo para a entrega integral do objeto, fixando-se a nova data limite em <b>${novaData}</b>.</p>
+    <p style="text-align:justify">Renovamos, desde já, o compromisso de cumprir integralmente o objeto do empenho dentro do novo prazo ora solicitado, responsabilizando-nos por eventuais encargos decorrentes da prorrogação, nos termos da legislação aplicável.</p>
+    <p>${e.municipio}/RO, ${hoje}.</p>
+    <p class="ass">________________________________________<br><b>${e.fornecedor || ''}</b><br>CNPJ ${e.cnpj || ''}</p>`;
+}
+function imprimirPror(){
+  const w = window.open('', '_blank', 'width=820,height=960');
+  w.document.write(`<html><head><title>${$('prorTit').textContent}</title><style>
+    body{font-family:Georgia,'Times New Roman',serif;font-size:13.5px;line-height:1.65;color:#111;padding:40px 52px}
+    h1{font-size:16px;text-align:center;margin:0 0 18px}
+    table.info{width:100%;border-collapse:collapse;margin:10px 0 14px;font-size:12.5px}
+    table.info td{border:1px solid #bbb;padding:4px 8px}
+    table.info td:first-child{width:180px;background:#f2f5f8;font-weight:bold}
+    .ass{text-align:center;margin-top:46px}
+  </style></head><body>${$('prorDoc').innerHTML}</body></html>`);
+  w.document.close();
+  w.focus(); setTimeout(() => w.print(), 300);
+}
+function limpar(){ ['fDe','fAte','fEmp','fProc','fEmpresa','fMun','fItem'].forEach(i=>$(i).value=''); $('fCnpj').value=''; localStorage.removeItem('filtros'); }
+
+// ---------- Sync (lotes — serverless) ----------
+let running = false;
+async function descobrir(){
+  if (running) return; running = true;
+  await api('/api/descobrir','POST');
+  poll();
+  let r = { remaining: 1 };
+  while (r.remaining > 0) { r = await api('/api/descobrir/run','POST'); }
+  running = false;
+}
+async function sync(){
+  if (running) return; running = true;
+  const ano = new Date().getFullYear();
+  const body = { anoDe: +($('sDe').value || ano), anoAte: +($('sAte').value || $('sDe').value || ano), completo: $('sCompleto').checked };
+  await api('/api/sync','POST',body);
+  poll();
+  let r = { remaining: 1 };
+  while (r.remaining > 0) { r = await api('/api/sync/run','POST'); }
+  running = false;
+}
+async function buscarNosPortais(){
+  const de = dtBR($('fDe').value), ate = dtBR($('fAte').value);
+  const anoDe = de ? +de.slice(0,4) : new Date().getFullYear();
+  const anoAte = ate ? +ate.slice(0,4) : anoDe;
+  if (running) return; running = true;
+  await api('/api/sync','POST',{ anoDe, anoAte, completo: true });
+  poll();
+  let r = { remaining: 1 };
+  while (r.remaining > 0) { r = await api('/api/sync/run','POST'); }
+  running = false;
+  await buscar();
+}
+let pt;
+async function poll(){
+  clearInterval(pt);
+  pt = setInterval(async ()=>{
+    const s = await api('/api/status');
+    $('log').textContent = s.log.join('\n');
+    $('log').scrollTop = $('log').scrollHeight;
+    const p = await api('/api/portais');
+    $('portais').innerHTML = p.length ? `<p style="font-size:12px"><b>${p.filter(x=>x.ok).length} portais ativos:</b> ${p.filter(x=>x.ok).map(x=>`${x.municipio}${x.system&&x.system!=='elotech'?' ('+x.system+')':''}`).join(', ')}</p>` : '';
+    if (!running && !s.pendingProbe && !s.pendingSync) clearInterval(pt);
+  }, 2000);
+}
+
+// seed CNPJs prioritários na 1a carga
+$('sDe').value = $('sAte').value = new Date().getFullYear();
+(async ()=>{
+  const l = await api('/api/cnpj');
+  if (!l.length) {
+    await api('/api/cnpj','POST',{cnpj:'05.207.997/0001-79'});
+    await api('/api/cnpj','POST',{cnpj:'84.558.808/0001-89', nome:'AMERICA COMERCIO IMPORTACAO E EXPORTACAO LTDA'});
+  }
+  loadCnpj(); poll();
+  // restaura aba e filtros salvos
+  if (localStorage.getItem('aba')) aba(localStorage.getItem('aba'));
+  setSit(['entregue','anulado'].includes(localStorage.getItem('sit')) ? localStorage.getItem('sit') : 'pendente');
+  if (carregaFiltros()) buscar();
+})();
+</script>
+</body>
+</html>

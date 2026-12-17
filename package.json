@@ -1,0 +1,9 @@
+{
+  "name": "monitor-cnpj-ro",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Monitor de CNPJs nos portais da transparência de Rondônia (Elotech)",
+  "dependencies": {
+    "@neondatabase/serverless": "^0.10.4"
+  }
+}
