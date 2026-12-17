@@ -17,3 +17,5 @@ betha-base.js
 bootstrap.js
 env.js
 Index-*.js
+.vercel
+.env*
